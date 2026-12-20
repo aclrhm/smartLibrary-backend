@@ -10,10 +10,18 @@ const settingsRouter = require('./routes/settings');
 const securityRouter = require('./routes/security');
 
 const app = express();
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: 'Welcome to SmartDiary API',
+    status: 'Server is running'
+  });
+});
 
 // Middleware
 app.use(cors());
 app.use(express.json({ limit: '25mb' }));
+
 
 // Health check
 app.get('/health', (_req, res) => {
