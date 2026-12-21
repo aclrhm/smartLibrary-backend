@@ -35,19 +35,20 @@ app.get('/health', (req, res) => {
 // API Key authentication
 app.use('/api', (req, res, next) => {
   const expectedKey = process.env.API_KEY;
+  const receivedKey = req.header('x-api-key');
 
-  // Pastikan API_KEY sudah dikonfigurasi
+  console.log('API KEY backend tersedia:', !!expectedKey);
+  console.log('API KEY frontend terkirim:', !!receivedKey);
+  console.log('API KEY cocok:', receivedKey === expectedKey);
+
   if (!expectedKey) {
-    console.error('API_KEY belum dikonfigurasi');
-
     return res.status(500).json({
       success: false,
-      error: 'Server configuration error'
+      error: 'API_KEY belum dikonfigurasi di backend'
     });
   }
 
-  // Validasi API Key dari frontend
-  if (req.header('x-api-key') !== expectedKey) {
+  if (!receivedKey || receivedKey !== expectedKey) {
     return res.status(401).json({
       success: false,
       error: 'Unauthorized'
