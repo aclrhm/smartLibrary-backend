@@ -10,6 +10,12 @@ const settingsRouter = require('./routes/settings');
 const securityRouter = require('./routes/security');
 
 const app = express();
+
+// Middleware
+app.use(cors());
+app.use(express.json({ limit: '25mb' }));
+
+// Welcome endpoint
 app.get('/', (req, res) => {
   res.json({
     success: true,
@@ -18,13 +24,8 @@ app.get('/', (req, res) => {
   });
 });
 
-// Middleware
-app.use(cors());
-app.use(express.json({ limit: '25mb' }));
-
-
 // Health check
-app.get('/health', (_req, res) => {
+app.get('/health', (req, res) => {
   res.json({
     ok: true,
     service: 'SmartDiary API'
@@ -35,8 +36,20 @@ app.get('/health', (_req, res) => {
 app.use('/api', (req, res, next) => {
   const expectedKey = process.env.API_KEY;
 
-  if (expectedKey && req.header('x-api-key') !== expectedKey) {
+  // Pastikan API_KEY sudah dikonfigurasi
+  if (!expectedKey) {
+    console.error('API_KEY belum dikonfigurasi');
+
+    return res.status(500).json({
+      success: false,
+      error: 'Server configuration error'
+    });
+  }
+
+  // Validasi API Key dari frontend
+  if (req.header('x-api-key') !== expectedKey) {
     return res.status(401).json({
+      success: false,
       error: 'Unauthorized'
     });
   }
@@ -63,6 +76,7 @@ app.post('/api/seed', async (req, res) => {
     console.error('Seed error:', err);
 
     res.status(500).json({
+      success: false,
       error: 'Gagal melakukan seed data awal'
     });
   }
